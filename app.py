@@ -8,7 +8,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Oculta la interfaz de Streamlit y ajusta el iframe al 100% de la ventana
 st.markdown("""
     <style>
         #MainMenu, header, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {
@@ -29,12 +28,14 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Ruta al archivo HTML en la misma carpeta que app.py
-html_path = Path(__file__).parent / "index.html"
+# Busca cualquier archivo .html en la misma carpeta que app.py
+carpeta = Path(__file__).parent
+archivos_html = list(carpeta.glob("*.html"))
 
-if html_path.exists():
-    html_code = html_path.read_text(encoding="utf-8")
-    # scrolling=True es fundamental aquí porque tu HTML navega haciendo scroll entre secciones
+if archivos_html:
+    html_code = archivos_html[0].read_text(encoding="utf-8")
     components.html(html_code, height=900, scrolling=True)
 else:
-    st.error("No se encontró 'index.html'. Asegúrate de subirlo a la misma carpeta que 'app.py'.")
+    # Muestra qué archivos sí ve Streamlit en esa carpeta para detectar el problema
+    archivos_presentes = [f.name for f in carpeta.iterdir()]
+    st.error(f"No hay ningún archivo .html junto a app.py. Archivos encontrados: {archivos_presentes}")
